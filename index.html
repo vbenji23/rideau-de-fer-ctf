@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rideau de Fer — CTF Berlin 1983</title>
+<meta name="claude:search" content="Jeu de type capture the flag sur le thème de l'espionnage à Berlin en 1983. Le joueur déchiffre télégrammes, station des nombres, machine à rotor, bande perforée et grille tournante pour valider vingt drapeaux. Look de dossier secret dactylographié sur papier jauni, tampons rouges. Escape game crypto, chiffres classiques.">
+<style>
+:root{--bg:#16130f;--paper:#e9e0c9;--paper2:#ddd2b6;--ink:#231d15;--red:#a3201b;--mute:#6b5f4b;--ok:#2f5d2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(circle at 50% 0,#2a241c,#16130f 70%);color:var(--ink);font-family:"Courier New",Courier,monospace;line-height:1.5}
+header{color:var(--paper);text-align:center;padding:48px 16px 24px;border-bottom:3px double #5a4d3a}
+header h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:.3em;margin:0}
+header .sub{color:#b9ab8c;letter-spacing:.15em}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);padding:2px 12px;transform:rotate(-4deg);font-weight:bold;letter-spacing:.2em;margin:12px 0}
+header .stamp{color:#e0473f;border-color:#e0473f}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+.brief,.chap,.card{background:var(--paper);box-shadow:0 4px 18px #0008;border-radius:2px}
+.brief{padding:24px;margin-bottom:28px;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#0000000d 27px 28px)}
+.bar{position:sticky;top:0;z-index:5;background:#0d0b08ee;color:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #5a4d3a;font-size:.95rem}
+.meter{flex:1;max-width:360px;height:10px;background:#3a3226;margin:0 14px;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#c8a24a;transition:width .4s}
+.chap{margin:40px 0 18px;padding:14px 20px;background:var(--ink);color:var(--paper)}
+.chap h2{margin:0;letter-spacing:.15em}.chap p{margin:4px 0 0;color:#b9ab8c}
+.card{padding:20px 22px;margin:18px 0;position:relative;border-left:6px solid var(--paper2)}
+.card.done{border-left-color:var(--ok)}
+.card.done::after{content:"DÉCHIFFRÉ";position:absolute;right:18px;top:14px;border:2px solid var(--ok);color:var(--ok);padding:0 8px;transform:rotate(6deg);font-weight:bold;letter-spacing:.15em}
+.card h3{margin:0 0 6px}.card .pts{color:var(--mute);font-size:.85rem}
+pre,.data{background:#f6f0df;border:1px dashed #9c8e70;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
+td,th{border:1px solid #9c8e70;padding:4px 8px;text-align:left}th{background:var(--paper2)}
+.flag{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.flag input{flex:1;min-width:200px;font:inherit;padding:8px;border:2px solid var(--ink);background:#fffbef}
+button{font:inherit;cursor:pointer;background:var(--ink);color:var(--paper);border:0;padding:8px 14px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.msg{min-height:1.4em;font-weight:bold;margin-top:6px}.msg.ok{color:var(--ok)}.msg.ko{color:var(--red)}
+details.hint{margin-top:8px;color:var(--mute)}details.hint summary{cursor:pointer}
+.term{background:#0b120b;color:#8fe38f;padding:12px;height:260px;overflow-y:auto;font-size:.9rem;border:3px solid #333}
+.term input{background:transparent;border:0;color:#8fe38f;font:inherit;outline:none;width:80%}
+.pig{display:flex;gap:10px;flex-wrap:wrap;background:#4a4a46;padding:16px;border-radius:2px}
+.pig svg{width:48px;height:48px}
+.rotor{display:grid;gap:8px}.rotor textarea{font:inherit;width:100%;min-height:60px;padding:8px}
+.tape{display:inline-block;background:#f3e4b8;padding:10px 18px;border:1px solid #b09a62;letter-spacing:.35em;line-height:1.3;font-size:1.1rem}
+.grid6{display:inline-grid;grid-template-columns:repeat(6,34px);gap:2px;margin:6px 18px 6px 0;vertical-align:top}
+.grid6 span{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid #9c8e70;background:#f6f0df;font-weight:bold}
+.grid6.m span{background:#2a241c;border-color:#2a241c}.grid6.m span.h{background:#f6f0df}
+.postcard{max-width:420px}
+footer{color:#7d705a;text-align:center;font-size:.85rem;padding:30px}
+.final{display:none;background:var(--ok);color:#fff;padding:20px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="bar"><span>DOSSIER CORMORAN</span><div class="meter"><i id="meter"></i></div><span id="score">0 / 20</span></div>
+<header>
+  <div class="stamp">TRÈS SECRET</div>
+  <h1>RIDEAU DE FER</h1>
+  <div class="sub">BERLIN · NOVEMBRE 1983 · CTF CRYPTO / ESPIONNAGE</div>
+</header>
+<main>
+<section class="brief">
+<p><b>Bureau 9 — Section Berlin-Ouest.</b> Analyste, vous êtes affecté au dossier <b>CORMORAN</b>.</p>
+<p>Notre meilleur agent à l'Est a cessé d'émettre il y a onze jours. Avant de disparaître, il a laissé derrière lui des télégrammes, des boîtes aux lettres mortes, des bandes perforées et un carnet. Quelqu'un, chez nous, a vendu son réseau. Retrouvez la taupe et organisez son passage à l'Ouest avant l'aube.</p>
+<p>Chaque pièce cache un mot. Le drapeau s'écrit <b>RIDEAU{MOT}</b>, en majuscules, sans accent ni espace.</p>
+<p style="color:var(--mute);font-size:.9rem">Tout est fictif : agents, services et messages. Aucun outil n'est imposé, un crayon, CyberChef ou un petit script Python suffisent.</p>
+</section>
+<div id="app"></div>
+<div class="final" id="final"><h2>CORMORAN EST PASSÉ À L'OUEST</h2><p>Les 20 pièces du dossier sont déchiffrées. Le Bureau 9 vous doit une fière chandelle.</p></div>
+</main>
+<footer>Rideau de Fer — CTF fictif réalisé par Benjamin (vbenji23) · Guardia Cyber School</footer>
+<script>
+const D={"c1": "XPDDLRP CPNF OP NZCXZCLY. WP OCLAPLF PDE QLFNZY.", "c2": "TSEPSQ-VBWG RG DFNG FSJ QGGIBPG. CQ RIACGOL QGK GYKSEUQBE. FKUEQ : QFRZQFRZ.", "c3": "-.. .-. .- .--. . .- ..- / ... .--. .- -. -.. .- ..-", "c4": "14355 06410 75003 69737 34977 66639 52", "k4": "10275 95815 74891 69224 28926 46824 56", "c5": "LAUAARTERPAETLXNEPAZDESEDL", "c6": "43 4F 4F 52 44 4F 4E 4E 45 45 53 20 35 32 2E 35 31 4E 20 31 33 2E 33 35 45 20 2D 2D 20 44 52 41 50 45 41 55 20 3A 20 54 49 45 52 47 41 52 54 45 4E", "c7": [1, 7, 16, 5, 1, 26, 2], "book": "Le chiffreur ne dort jamais vraiment la nuit.\nIl compte les pas des sentinelles sous sa fenetre.\nChaque message porte le poids d'une vie humaine.\nUne seule erreur suffit pour perdre un reseau entier.\nOn apprend vite a se taire et a tout noter.\nLes codes changent avec la lune et les saisons.\nPersonne ne connait le visage de son contact.\nLe pont reste le seul endroit ou l'on parle.\nAu matin la ville grise oublie tout ce qu'elle a vu.\nSeul le carnet garde la memoire des absents.", "c8": "3.5.1 6.2.2 4.9.3 2.6.1 1.4.1 10.8.1 10.6.1", "c11": "EBPBAK XAKV. DJ TNIOBKR DZA VAAZLBMLUVF.", "c12": "TLIYB NABZA VQAFT YCFQU", "c13": "18 4d 31 72 7d 18 4d 31 72 7d 1f 4b 3f 6c 0e 06 50 2d 71 14 04 57 5e 15 7d 66 34 5e 66 0f 0a 49 3b 63 08 6b 23 5e 64 0f 02 5c 3a 70 14 08 51 2d 6a 1c 02 57 5e 71 09 04 49", "c15": "941+1336  697+1477  941+1336  697+1336  697+1336  770+1336  697+1209  852+1477  852+1336  697+1477", "c16": ["●○○○○●○", "●○○●●●●", "●○●○○●○", "●○○●●●○", "●○○●○○○", "●○○●●●●", "●○○●●○○", "●○○●●○●", "●○○○●○●", "●○●○○●○"], "c17": "TEROFYRSHRG : HNRCNEQ", "c18": ". ..  . .....  .... ..  ... ...  . .  .... .....  . .....  .... ..", "c19": "WE YMOYA DMY JEBEPOXIE. CA ENRXENK CWEMX JMO CAITTMFKGI.", "g20": ["BAARLP", "ASSEPU", "AGMEOS", "PXENAU", "TQZOBE", "RJWDUR"], "m20": ["■■■■■□", "□□□■■■", "□□■□■□", "■■■■■■", "■■■■■■", "■■■■□■"], "h": ["b8b2d5d2efb76e67c08a70b22a2b354b37740556209c61ceace5a4565991860f", "e4d582c78b3152ae2a450a58f6667a598d5b49896c6b9a180cabf33efa4ecc18", "fd4a5837809e8503c4748d10cc580a160132c192a2254ad71d563d166c1d4749", "57687f5962d8de8ad4012fa696eca7b14865a77fbac150525477d49e58dd9d67", "2e1ee157d119ebc377943a4d84592f2c500a89e5d00b37d6f1fc0f7047ba56cb", "fdf50b790a36a0836c92a9c3049db7fa9ed6161fb5d1216f458fbfcf8198edff", "462df2a1ef600644a1000312ddb5f782d1f0c42ce1a5667bedd1e255d44922cf", "662c2ffb27dd39e064b8791220575f7b9bf13912a6313011a9266683c8677b76", "6ff8adccb73b9e2b38edbf44694b1a1eb4dfeb4f8a19217f48638e431d368a48", "768d343722c613bbb2046e31b6db8acf7faea5697e27a0ed44552cbd3e6a5df7", "869f04eeb2f4c463de062ea2766e7ff0ad83f24b1d191b39258fe0f6d9b417d4", "c18a34e02d986639586fb758a9d052e3f455241b64ebb2380251f9744465681e", "73b08fd58bf31e0481b099567588a717b2d7770a2f029f38f444269429b20b15", "f0d8d323d78c2ae707b7b619713b8762daa7b303650f64f532d3b2380341d83d", "4303bdf7f8dd9bd605b7397da31709f3521b901f09357c9551af0f3a13eba8e7", "b123e675d5bd40eec3b3ea4fbd8d594dffba1e3f48264e70ea9797b76abed75a", "3e368ab1660636b603256f526e50dd2cd0040e9e76b98307e97df21b598600a5", "4aa00b1e0153314718808bbd2f5ef410a0f4f71ce451c18d2926b3e5580e3d94", "e2f0cbd6570b2b18958b12986cdc3e03607757c41db59febfa7fc1968706ebae", "e151fc4ed5695cee498e90cf11d5d70112633354c4a4a1b224e4befa691964ce"]};
+const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+/* ---------- Pigpen ---------- */
+function pigSVG(ch){
+  const i=A.indexOf(ch);let s='<svg viewBox="0 0 40 40" fill="none" stroke="#e9e0c9" stroke-width="3" stroke-linecap="round">';
+  let dot=false,p="";
+  if(i<18){dot=i>=9;const j=i%9,r=Math.floor(j/3),c=j%3;
+    const L=c>0,R=c<2,T=r>0,B=r<2;
+    if(T)p+="M6 6H34";if(B)p+="M6 34H34";if(L)p+="M6 6V34";if(R)p+="M34 6V34";
+  }else{dot=i>=22;const j=(i-18)%4;
+    p=[ "M6 6L20 34L34 6","M6 6L34 20L6 34","M34 6L6 20L34 34","M6 34L20 6L34 34"][j];}
+  s+=`<path d="${p}"/>`;
+  if(dot){const pos=i<18?[20,20]:[[20,14],[16,20],[24,20],[20,26]][(i-18)%4];s+=`<circle cx="${pos[0]}" cy="${pos[1]}" r="2.6" fill="#e9e0c9" stroke="none"/>`;}
+  return s+"</svg>";
+}
+
+/* ---------- Machine MERCURE (1 rotor + réflecteur) ---------- */
+const W="EKMFLGDQVZNTOWYHXUSPAIBRCJ",RF="YRUHQSLDPXNGOKMIEBFZCWVJAT";
+function mercure(t,pos){let o="";for(const ch of t.toUpperCase()){const x0=A.indexOf(ch);if(x0<0){o+=ch;continue}
+  pos=(pos+1)%26;let x=(A.indexOf(W[(x0+pos)%26])-pos+26)%26;x=A.indexOf(RF[x]);x=(W.indexOf(A[(x+pos)%26])-pos+26)%26;o+=A[x]}return o}
+
+const tapeRows=D.c16.map(r=>r).join("\n");
+const book=D.book.split("\n").map((l,i)=>String(i+1).padStart(2," ")+"  "+l).join("\n");
+
+const CH=[
+{t:"I — LE TÉLÉGRAMME",d:"Les premières interceptions de la station d'écoute.",c:[
+ {n:"Le télégramme décalé",p:100,b:`<p>Premier télégramme intercepté au Checkpoint. Le chiffreur de l'Est est paresseux : il décale toujours tout l'alphabet du même nombre de lettres. Lequel ? Personne ne le sait.</p><pre>${esc(D.c1)}</pre>`,h:"Il n'y a que 25 décalages possibles."},
+ {n:"La signature",p:150,b:`<p>Deuxième télégramme. Cette fois, une clé à plusieurs lettres. Note du chef de station : <i>« CORMORAN signe toujours ses messages de la même façon, et il chiffre avec ce qu'il connaît le mieux. »</i></p><pre>${esc(D.c2)}</pre>`,h:"Un chiffre polyalphabétique du XVIe siècle, et une clé que tu as déjà lue plusieurs fois."},
+ {n:"Bips dans la nuit",p:100,b:`<p>Un émetteur clandestin, capté à 3 h 12 du matin depuis la Teufelsberg. L'opérateur a recopié les bips à la main.</p><pre>${esc(D.c3)}</pre>`,h:"Samuel aurait compris tout de suite."},
+ {n:"La station des nombres",p:200,b:`<p>Une voix de femme lit des groupes de cinq chiffres sur ondes courtes. Dans la doublure de la veste de CORMORAN, on a retrouvé une page de carnet à usage unique.</p><p><b>Émission :</b></p><pre>${D.c4}</pre><p><b>Page du carnet :</b></p><pre>${D.k4}</pre><p>Note manuscrite au dos : <i>« chiffre par chiffre, sans retenue — puis deux chiffres = une lettre, A = 01 »</i>.</p>`,h:"Le chiffrement a ajouté le carnet modulo 10. Fais l'inverse."},
+ {n:"La clôture",p:150,b:`<p>Un message tapé sans espaces, en apparence du charabia. L'analyste a griffonné un dessin de clôture en zigzag dans la marge, avec trois barbelés.</p><pre>${esc(D.c5)}</pre>`,h:"Transposition en zigzag sur 3 rangs."}
+]},
+{t:"II — LA BOÎTE AUX LETTRES MORTE",d:"Ce que CORMORAN a caché dans Berlin.",c:[
+ {n:"Le microfilm",p:100,b:`<p>Dans une fausse pièce de 5 marks creuse, un microfilm. Le labo n'a pu en tirer qu'une suite d'octets.</p><pre>${D.c6}</pre>`,h:"Base 16, table ASCII."},
+ {n:"Marques à la craie",p:150,b:`<p>Sur un réverbère de la Bernauer Straße, des symboles tracés à la craie. Un vieux code de bâtisseurs, transmis de loge en loge.</p><div class="pig">${D.c7.map(n=>pigSVG(String.fromCharCode(n^85))).join("")}</div>`,h:"Deux grilles de morpion, deux croix, et des points pour la deuxième moitié."},
+ {n:"Le manuel du chiffreur",p:200,b:`<p>Le seul livre trouvé dans la planque de CORMORAN. Une carte postale glissée entre deux pages porte une suite de références.</p><pre>${esc(book)}</pre><p><b>Carte postale :</b></p><pre>${D.c8}</pre>`,h:"Trois nombres : une ligne, un mot, une lettre."},
+ {n:"Lettre d'amour",p:100,b:`<p>Une lettre interceptée par la censure, envoyée à une certaine Klara. Elle a l'air banale. Trop banale.</p><pre>Klara, ma douce, je t'écris depuis la chambre froide.
+Aucun jour ne passe sans que je pense à toi.
+Rien ne remplace ta voix au téléphone, même grésillante.
+Les rues sont grises ici, mais ton souvenir les colore.
+Souviens-toi de notre banc près du canal.
+Hier encore j'ai cru te voir dans le tramway.
+On dit que l'hiver sera long cette année.
+Reste prudente, ne parle à personne de nos lettres.
+Si tout va bien, je viendrai au printemps.
+Tendrement, ton K.</pre>`,h:"Les espions mettent l'essentiel au début. De chaque ligne."},
+ {n:"Le micropoint",p:150,b:`<p>Une carte postale de la tour de télévision. Le labo jure qu'un micropoint est collé quelque part sur la photo. À l'œil nu, impossible de le lire.</p><div class="postcard"><svg viewBox="0 0 300 190" style="width:100%;background:#7d93a6"><rect x="0" y="140" width="300" height="50" fill="#4b5a49"/><rect x="146" y="30" width="8" height="120" fill="#ccc"/><circle cx="150" cy="60" r="16" fill="#b8bcc0"/><line x1="150" y1="44" x2="150" y2="5" stroke="#ccc" stroke-width="2"/><circle cx="231.5" cy="162" r="1.6" fill="#3e4b3c"/><text x="230" y="162.3" font-size="0.45" fill="#d8d8d8" font-family="monospace">DRAPEAU:PANKOW</text><text x="10" y="182" font-size="9" fill="#e9e0c9" font-family="monospace">Grüße aus Berlin</text></svg></div>`,h:"Zoome. Fort. Ou regarde comment la photo est faite."}
+]},
+{t:"III — LA MACHINE",d:"Le matériel de chiffrement saisi à la planque.",c:[
+ {n:"Machine MERCURE",p:250,b:`<p>Une petite machine à rotor saisie dans la planque : un seul rotor, un réflecteur, le rotor avance d'un cran avant chaque lettre. On ignore sur quelle lettre le rotor a été réglé au départ. Une seule chose est sûre : tous les messages de CORMORAN commencent par <b>BERLIN</b>.</p><pre>${esc(D.c11)}</pre><div class="rotor"><label>Position de départ du rotor : <select id="rpos">${[...A].map((l,i)=>`<option value="${i}">${l}</option>`).join("")}</select></label><textarea id="rin" placeholder="Tape ou colle le texte ici"></textarea><button onclick="document.getElementById('rout').textContent=mercure(document.getElementById('rin').value,+document.getElementById('rpos').value)">Passer dans la machine</button><pre id="rout"></pre></div>`,h:"Machine réciproque : chiffrer, c'est déchiffrer. 26 positions, un mot connu."},
+ {n:"Le carré de Moscou",p:200,b:`<p>Un message chiffré par bigrammes, intercepté sur la ligne de l'ambassade. Le chiffreur de l'Est utilise un carré de 5×5 (I et J partagent la même case). La clé ? D'après un transfuge : <i>« la capitale du bloc, telle que les Russes l'écrivent en lettres latines »</i>.</p><pre>${D.c12}</pre>`,h:"Inventé par Wheatstone, popularisé par Lord Playfair."},
+ {n:"Le téléscripteur",p:200,b:`<p>Une bande de téléscripteur, recopiée en hexadécimal. Le chiffrement mélange chaque octet avec une clé courte qui se répète. Coup de chance : par règlement, tous les messages de cette ligne commencent par <b>STOP STOP</b>.</p><pre>${D.c13}</pre>`,h:"Clair XOR chiffré = clé. Une attaque à clair connu."}
+]},
+{t:"IV — LA TAUPE",d:"Quelqu'un, au Bureau 9, travaille pour l'Est.",c:[
+ {n:"Qui a franchi le mur ?",p:250,b:`<p>Quatre fuites cette année, chacune remise en main propre à Berlin-Est, le jour même, à la gare de Friedrichstraße. La fuite du 9 août concernait le <b>Dossier Bleu</b>, accessible uniquement à partir de l'habilitation 3.</p>
+<table><tr><th>Nom de code</th><th>Habilitation</th></tr><tr><td>AIGLE</td><td>3</td></tr><tr><td>HERMINE</td><td>4</td></tr><tr><td>LYNX</td><td>2</td></tr><tr><td>CORBEAU</td><td>4</td></tr><tr><td>BLAIREAU</td><td>1</td></tr><tr><td>VIPERE</td><td>3</td></tr></table>
+<p><b>Registre du passage de Friedrichstraße (entrées à l'Est) :</b></p>
+<table><tr><th>Date</th><th>Agent</th><th>Statut</th></tr>
+<tr><td>12/03/83</td><td>LYNX</td><td>admis</td></tr><tr><td>12/03/83</td><td>HERMINE</td><td>admis</td></tr><tr><td>12/03/83</td><td>CORBEAU</td><td>admis</td></tr><tr><td>12/03/83</td><td>BLAIREAU</td><td>admis</td></tr>
+<tr><td>27/05/83</td><td>AIGLE</td><td>admis</td></tr><tr><td>27/05/83</td><td>VIPERE</td><td>admis</td></tr><tr><td>27/05/83</td><td>HERMINE</td><td>admis</td></tr><tr><td>27/05/83</td><td>LYNX</td><td>admis</td></tr>
+<tr><td>09/08/83</td><td>CORBEAU</td><td>refoulé</td></tr><tr><td>09/08/83</td><td>HERMINE</td><td>admis</td></tr><tr><td>09/08/83</td><td>VIPERE</td><td>admis</td></tr><tr><td>09/08/83</td><td>LYNX</td><td>admis</td></tr><tr><td>09/08/83</td><td>BLAIREAU</td><td>admis</td></tr>
+<tr><td>30/10/83</td><td>AIGLE</td><td>admis</td></tr><tr><td>30/10/83</td><td>CORBEAU</td><td>admis</td></tr><tr><td>30/10/83</td><td>LYNX</td><td>admis</td></tr><tr><td>30/10/83</td><td>HERMINE</td><td>admis</td></tr></table>
+<p>Le drapeau est le nom de code de la taupe.</p>`,h:"Croise les quatre dates, puis l'habilitation."},
+ {n:"Ligne sur écoute",p:150,b:`<p>La taupe a passé un appel depuis une cabine. Le magnétophone n'a enregistré que les tonalités du clavier, analysées par paires de fréquences (Hz).</p><pre>${D.c15}</pre><p>Le drapeau est le numéro composé.</p>`,h:"Deux fréquences par touche : une pour la ligne, une pour la colonne."},
+ {n:"La bande perforée",p:150,b:`<p>Une bande perforée trouvée dans la corbeille de la taupe. Sept trous possibles par rangée.</p><div class="tape"><pre style="background:none;border:0;padding:0;margin:0;font-size:1.1rem">${tapeRows}</pre></div>`,h:"● = 1, ○ = 0. Sept bits, une lettre."},
+ {n:"Le terminal ARCHIV-83",p:200,b:`<p>Le terminal de la taupe, encore allumé. Fouille.</p><div class="term" id="term"><div id="tout">ARCHIV-83 v1.2 — Bureau 9<br>Tape <b>help</b>.<br></div><span>hermine@archiv:~$ </span><input id="tin" autocomplete="off" spellcheck="false"></div>`,h:"Certains fichiers aiment l'ombre. Et ce qui est caché a pu être retourné deux fois."}
+]},
+{t:"V — LE PASSAGE",d:"Faire passer CORMORAN à l'Ouest avant l'aube.",c:[
+ {n:"Coups contre le mur",p:150,b:`<p>CORMORAN est retenu dans une cellule de la Hohenschönhausen. Le prisonnier voisin entend des coups frappés contre le tuyau du chauffage. Il les note : des petits points, une pause courte entre deux séries, une pause longue entre deux lettres.</p><pre>${esc(D.c18)}</pre>`,h:"Un carré de 5×5 sans la lettre K. Les prisonniers de guerre l'utilisaient déjà."},
+ {n:"Le dernier message",p:250,b:`<p>Le message final de CORMORAN, chiffré avec le nom de code de celui qui l'a trahi. Pas avec Vigenère : avec son cousin réciproque, où l'on soustrait le clair à la clé.</p><pre>${esc(D.c19)}</pre>`,h:"Il faut d'abord avoir démasqué la taupe. Le chiffre porte le nom d'un amiral britannique."},
+ {n:"La grille tournante",p:300,b:`<p>Les instructions du passage, sur une feuille de 6×6 lettres. Avec, dans la même enveloppe, un carton percé de neuf trous.</p><p>Pose le carton sur la feuille, lis les lettres visibles ligne par ligne, de gauche à droite. Puis tourne le carton d'un quart de tour dans le sens des aiguilles d'une montre, et recommence. Quatre fois.</p><div><div class="grid6">${D.g20.join("").split("").map(c=>`<span>${c}</span>`).join("")}</div><div class="grid6 m">${D.m20.join("").split("").map(c=>`<span class="${c==='□'?'h':''}"></span>`).join("")}</div></div><p>Le drapeau est le nom du pont.</p>`,h:"Grille de Fleissner. Fais-la vraiment tourner, au besoin sur papier."}
+]}];
+
+/* ---------- état ---------- */
+let solved={};try{solved=JSON.parse(localStorage.getItem("rdf_solved")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("rdf_solved",JSON.stringify(solved))}catch(e){}}
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function upd(){const n=Object.keys(solved).length;document.getElementById("score").textContent=n+" / 20";document.getElementById("meter").style.width=(n*5)+"%";document.getElementById("final").style.display=n===20?"block":"none"}
+
+let idx=0,html="";
+CH.forEach(ch=>{html+=`<div class="chap"><h2>${ch.t}</h2><p>${ch.d}</p></div>`;
+ ch.c.forEach(c=>{const i=idx++;html+=`<article class="card ${solved[i]?"done":""}" id="c${i}"><h3>${String(i+1).padStart(2,"0")} · ${c.n}</h3><div class="pts">${c.p} points</div>${c.b}
+ <details class="hint"><summary>Indice</summary>${c.h}</details>
+ <form class="flag" onsubmit="return chk(event,${i})"><input placeholder="RIDEAU{...}" aria-label="drapeau ${i+1}"><button>Valider</button></form><div class="msg" id="m${i}"></div></article>`})});
+document.getElementById("app").innerHTML=html;upd();
+
+async function chk(e,i){e.preventDefault();const v=e.target.querySelector("input").value.trim().toUpperCase().replace(/\s+/g,"");
+ const m=document.getElementById("m"+i);
+ if(await sha(v)===D.h[i]){solved[i]=1;save();document.getElementById("c"+i).classList.add("done");m.className="msg ok";m.textContent="Pièce authentifiée. Le dossier avance.";upd()}
+ else{m.className="msg ko";m.textContent="Faux. Le contre-espionnage a été prévenu."}return false}
+window.chk=chk;
+
+/* ---------- terminal ---------- */
+const FS={"rapport_mars.txt":"RAS. Réunion trimestrielle annulée.","notes.txt":"Ne rien laisser traîner. Même pas ici.","courses.txt":"café, piles 9V, ruban de machine à écrire",".taupe":D.c17};
+const tout=document.getElementById("tout"),tin=document.getElementById("tin");
+function say(s){tout.innerHTML+=s+"<br>";document.getElementById("term").scrollTop=1e6}
+tin.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const v=tin.value.trim();tin.value="";say("hermine@archiv:~$ "+esc(v));
+ const [c,a]=v.split(/\s+/);
+ if(c==="help")say("help · ls · whoami · cat &lt;fichier&gt; · clear");
+ else if(c==="ls")say(Object.keys(FS).filter(f=>a==="-a"||a==="-la"||a==="-al"||!f.startsWith(".")).join("  "));
+ else if(c==="whoami")say("hermine");
+ else if(c==="cat")say(FS[a]!==undefined?esc(FS[a]):"cat: "+esc(a||"")+": fichier introuvable");
+ else if(c==="clear")tout.innerHTML="";
+ else if(c)say(esc(c)+": commande inconnue");});
+document.getElementById("term").addEventListener("click",()=>tin.focus());
+</script>
+</body>
+</html>
